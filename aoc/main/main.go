@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	prob "github.com/avertocle/contests/aoc/2025/day12"
+	prob "github.com/avertocle/contests/aoc/2026/day02"
 	"github.com/avertocle/contests/io/clr"
 	"github.com/avertocle/contests/io/errz"
 	"github.com/avertocle/contests/io/iutils"
@@ -21,7 +21,7 @@ func main() {
 	dirPath := prob.DirPath
 	args := os.Args
 	displayPrettyHeader(dirPath, args)
-	problems := makeProblems(dirPath, args)
+	problems := makeProblems(dirPath)
 	runAll(problems)
 	displayResults(problems)
 }
@@ -55,11 +55,11 @@ func runAll(problems []*problem) {
 	}
 }
 
-func makeProblems(dpath string, args []string) []*problem {
+func makeProblems(dpath string) []*problem {
 	inputFileNames, err := iutils.GetInputFileList(dpath)
 	errz.HardAssert(err == nil, "error fetching input file : dir(%v) | %v", dpath, err)
 	problems := make([]*problem, 0)
-	//inputFileNames = []string{"input_small.txt"}
+	// inputFileNames = []string{"input_small.txt"}
 	//inputFileNames = []string{"input_small_01.txt"}
 	//inputFileNames = []string{"input_small_02.txt"}
 	//inputFileNames = []string{"input_small_03.txt"}
