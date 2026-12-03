@@ -1,6 +1,8 @@
 package mapz
 
-import "github.com/avertocle/contests/io/tpz"
+import (
+	"github.com/avertocle/contests/io/tpz"
+)
 
 func FromArr1D[K tpz.PrimitivePlus, V tpz.Number](arr []K, defVal V) map[K]V {
 	m := make(map[K]V)
@@ -18,9 +20,9 @@ func SumValues[K tpz.PrimitivePlus, V tpz.Number](m map[K]V) V {
 	return sum
 }
 
-func IncValue[K tpz.PrimitivePlus, V tpz.Number](m map[K]V, k K, delta V, initVal V) {
+func IncValue[K tpz.PrimitivePlus, V tpz.Number](m map[K]V, k K, delta V, zeroVal V) {
 	if _, ok := m[k]; !ok {
-		m[k] = initVal
+		m[k] = zeroVal
 	}
 	m[k] = m[k] + delta
 }

@@ -2,6 +2,7 @@ package day25
 
 import (
 	"fmt"
+
 	"github.com/avertocle/contests/io/arrz"
 	"github.com/avertocle/contests/io/errz"
 	"github.com/avertocle/contests/io/iutils"
@@ -23,7 +24,7 @@ func SolveP1() string {
 			compMap[comp]++
 		}
 	}
-	adjMat := make([][]int, len(compMap))
+	// adjMat := make([][]int, len(compMap))
 	return fmt.Sprintf("%v", ans)
 }
 

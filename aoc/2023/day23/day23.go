@@ -2,6 +2,7 @@ package day23
 
 import (
 	"fmt"
+
 	"github.com/avertocle/contests/io/arrz"
 	"github.com/avertocle/contests/io/bytez"
 	"github.com/avertocle/contests/io/errz"
@@ -11,7 +12,7 @@ import (
 
 var DirPath = "../2023/day23"
 var gInput [][]byte
-var gStart, gEnd *arrz.Idx2D
+var gStart, gEnd *arrz.Idx2D[int]
 
 //2320 too-high
 // 2320 too-high
@@ -25,7 +26,7 @@ func SolveP1() string {
 	return fmt.Sprintf("%v", ans)
 }
 
-func hikeSim(c *arrz.Idx2D, visited tpz.StringSet, pathLen int, maxPathLen *int) {
+func hikeSim(c *arrz.Idx2D[int], visited tpz.StringSet, pathLen int, maxPathLen *int) {
 	visited[c.ToKey()] = true
 	pathLen++
 	if c.IsEqual(gEnd) {
@@ -51,8 +52,8 @@ func hikeSim(c *arrz.Idx2D, visited tpz.StringSet, pathLen int, maxPathLen *int)
 	visited[c.ToKey()] = false
 }
 
-func findNextVisitableIndexes(cur *arrz.Idx2D, visited tpz.StringSet) []*arrz.Idx2D {
-	nextPos := make([]*arrz.Idx2D, 0)
+func findNextVisitableIndexes(cur *arrz.Idx2D[int], visited tpz.StringSet) []*arrz.Idx2D[int] {
+	nextPos := make([]*arrz.Idx2D[int], 0)
 	if hasSlide(cur) {
 		p := cur.Clone()
 		if gInput[p.I][p.J] == '>' {
@@ -69,19 +70,19 @@ func findNextVisitableIndexes(cur *arrz.Idx2D, visited tpz.StringSet) []*arrz.Id
 		nextPos = append(nextPos, p)
 		return nextPos
 	} else {
-		p := arrz.NewIdx2D(cur.I+1, cur.J)
+		p := arrz.NewIdx2D[int](cur.I+1, cur.J)
 		if isVisitable(p) && !visited[p.ToKey()] && gInput[p.I][p.J] != '^' {
 			nextPos = append(nextPos, p)
 		}
-		p = arrz.NewIdx2D(cur.I-1, cur.J)
+		p = arrz.NewIdx2D[int](cur.I-1, cur.J)
 		if isVisitable(p) && !visited[p.ToKey()] && gInput[p.I][p.J] != 'v' {
 			nextPos = append(nextPos, p)
 		}
-		p = arrz.NewIdx2D(cur.I, cur.J+1)
+		p = arrz.NewIdx2D[int](cur.I, cur.J+1)
 		if isVisitable(p) && !visited[p.ToKey()] && gInput[p.I][p.J] != '<' {
 			nextPos = append(nextPos, p)
 		}
-		p = arrz.NewIdx2D(cur.I, cur.J-1)
+		p = arrz.NewIdx2D[int](cur.I, cur.J-1)
 		if isVisitable(p) && !visited[p.ToKey()] && gInput[p.I][p.J] != '>' {
 			nextPos = append(nextPos, p)
 		}
@@ -89,8 +90,8 @@ func findNextVisitableIndexes(cur *arrz.Idx2D, visited tpz.StringSet) []*arrz.Id
 	}
 }
 
-func findNextVisitableIndexesP2(cur *arrz.Idx2D, visited tpz.StringSet) []*arrz.Idx2D {
-	nextPos := make([]*arrz.Idx2D, 0)
+func findNextVisitableIndexesP2(cur *arrz.Idx2D[int], visited tpz.StringSet) []*arrz.Idx2D[int] {
+	nextPos := make([]*arrz.Idx2D[int], 0)
 	nbrs := cur.Neighbours(false)
 	for _, p := range nbrs {
 		if isVisitable(p) && !visited[p.ToKey()] {
@@ -100,11 +101,11 @@ func findNextVisitableIndexesP2(cur *arrz.Idx2D, visited tpz.StringSet) []*arrz.
 	return nextPos
 }
 
-func hasSlide(idx *arrz.Idx2D) bool {
+func hasSlide(idx *arrz.Idx2D[int]) bool {
 	return gInput[idx.I][idx.J] == '>' || gInput[idx.I][idx.J] == '<' || gInput[idx.I][idx.J] == '^' || gInput[idx.I][idx.J] == 'v'
 }
 
-func isVisitable(idx *arrz.Idx2D) bool {
+func isVisitable(idx *arrz.Idx2D[int]) bool {
 	//return !(gInput[idx.I][idx.J] == '#')
 	return !(idx.I < 0 || idx.I >= len(gInput) || idx.J < 0 || idx.J >= len(gInput[0]) || gInput[idx.I][idx.J] == '#')
 }

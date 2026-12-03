@@ -4,10 +4,10 @@
 
 ```
 # run from <>/contests/aoc
-YEAR=2024
+YEAR=2026
 mkdir $YEAR
 cd $YEAR
-for i in $(seq -f "%02g" 1 25)
+for i in $(seq -f "%02g" 1 12)
 do
   echo "creating day$i"
   mkdir day$i

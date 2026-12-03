@@ -2,6 +2,7 @@ package day10
 
 import (
 	"fmt"
+
 	"github.com/avertocle/contests/io/arrz"
 	"github.com/avertocle/contests/io/bytez"
 	"github.com/avertocle/contests/io/errz"
@@ -11,8 +12,8 @@ import (
 
 var gInput [][]byte
 var gStartShape byte
-var sStartIdx *arrz.Idx2D
-var sStartNextIdx *arrz.Idx2D
+var sStartIdx *arrz.Idx2D[int]
+var sStartNextIdx *arrz.Idx2D[int]
 
 const DirPath = "../2023/day10"
 
@@ -45,7 +46,7 @@ func SolveP2() string {
 
 /***** P2 Functions *****/
 
-func makeExpandedGrid(marker byte) ([][]byte, *arrz.Idx2D) {
+func makeExpandedGrid(marker byte) ([][]byte, *arrz.Idx2D[int]) {
 	// hor : - F 7
 	// ver : | L J
 	grid := make([][]byte, len(gInput)*2)
@@ -75,7 +76,7 @@ func makeExpandedGrid(marker byte) ([][]byte, *arrz.Idx2D) {
 	return grid, newStart
 }
 
-func floodFill(grid [][]byte, curr *arrz.Idx2D, loop tpz.StringSet, marker byte) {
+func floodFill(grid [][]byte, curr *arrz.Idx2D[int], loop tpz.StringSet, marker byte) {
 	grid[curr.I][curr.J] = marker
 	neighbours := curr.Neighbours(false)
 	for _, n := range neighbours {
@@ -87,14 +88,14 @@ func floodFill(grid [][]byte, curr *arrz.Idx2D, loop tpz.StringSet, marker byte)
 
 func markLoopOnGrid(grid [][]byte, loop tpz.StringSet, marker byte) {
 	for p, _ := range loop {
-		pp := arrz.NewIdx2DFromKey(p)
+		pp := arrz.NewIdx2DFromKey[int](p)
 		grid[pp.I][pp.J] = marker
 	}
 }
 
 /***** Common Functions *****/
 
-func findLoop(start, startNext *arrz.Idx2D, grid [][]byte) tpz.StringSet {
+func findLoop(start, startNext *arrz.Idx2D[int], grid [][]byte) tpz.StringSet {
 	prev, curr := start.Clone(), startNext.Clone()
 	loop := make(tpz.StringSet)
 	loop[prev.ToKey()] = true
@@ -108,7 +109,7 @@ func findLoop(start, startNext *arrz.Idx2D, grid [][]byte) tpz.StringSet {
 	return loop
 }
 
-func getNextPos(prev, next *arrz.Idx2D, shape byte) (int, int) {
+func getNextPos(prev, next *arrz.Idx2D[int], shape byte) (int, int) {
 	pi, pj := prev.I, prev.J
 	ci, cj := next.I, next.J
 	switch shape {

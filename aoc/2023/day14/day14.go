@@ -2,6 +2,7 @@ package day14
 
 import (
 	"fmt"
+
 	"github.com/avertocle/contests/io/bytez"
 	"github.com/avertocle/contests/io/errz"
 	"github.com/avertocle/contests/io/iutils"
@@ -29,23 +30,17 @@ func SolveP2() string {
 	initialCut := -1
 	grid := bytez.Copy2D(gInput)
 	for i := 0; ; i++ {
-		//if i%10000000 == 0 {
-		//	fmt.Printf("%v.", i)
-		//}
 		doOneCycle(grid)
-		//arrz.PPrint2D(grid)
 		if historyIndex = matchInHistory(grid, history); historyIndex != -1 {
 			resetPoint = i + 1
 			resetLen = resetPoint - historyIndex
 			initialCut = historyIndex
-			arrz.PPrint2D(grid)
 			break
 		} else {
 			history = append(history, bytez.Copy2D(grid))
 		}
 	}
 	remainingCycles := (1000000000 - initialCut) % (resetLen)
-	fmt.Println("repeated : %v - %v = %v => %v \n", resetPoint, resetLen, initialCut, remainingCycles)
 	for i := 0; i < remainingCycles; i++ {
 		doOneCycle(grid)
 	}

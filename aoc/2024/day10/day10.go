@@ -2,6 +2,7 @@ package day10
 
 import (
 	"fmt"
+
 	"github.com/avertocle/contests/io/arrz"
 	"github.com/avertocle/contests/io/errz"
 	"github.com/avertocle/contests/io/iutils"
@@ -11,8 +12,8 @@ import (
 const DirPath = "../2024/day10"
 
 var gInput [][]byte
-var gStarts []*arrz.Idx2D
-var gEnds []*arrz.Idx2D
+var gStarts []*arrz.Idx2D[int]
+var gEnds []*arrz.Idx2D[int]
 
 func SolveP1() string {
 	ans := 0
@@ -38,7 +39,7 @@ func SolveP2() string {
 
 /***** P1 Functions *****/
 
-func calcTrailCountP1(start *arrz.Idx2D, visited tpz.StringSet, trailCount *int) {
+func calcTrailCountP1(start *arrz.Idx2D[int], visited tpz.StringSet, trailCount *int) {
 	visited[start.ToKey()] = true
 	if gInput[start.I][start.J] == '9' {
 		*trailCount++
@@ -53,7 +54,7 @@ func calcTrailCountP1(start *arrz.Idx2D, visited tpz.StringSet, trailCount *int)
 
 /***** P2 Functions *****/
 
-func calcTrailCountP2(start *arrz.Idx2D, end *arrz.Idx2D, visited tpz.StringSet, trailCount *int) {
+func calcTrailCountP2(start *arrz.Idx2D[int], end *arrz.Idx2D[int], visited tpz.StringSet, trailCount *int) {
 	visited[start.ToKey()] = true
 	if start.IsEqual(end) {
 		*trailCount++
@@ -69,9 +70,9 @@ func calcTrailCountP2(start *arrz.Idx2D, end *arrz.Idx2D, visited tpz.StringSet,
 
 /***** Common Functions *****/
 
-func getVisitableNbrs(p *arrz.Idx2D, visited tpz.StringSet) []*arrz.Idx2D {
+func getVisitableNbrs(p *arrz.Idx2D[int], visited tpz.StringSet) []*arrz.Idx2D[int] {
 	allNbrs := p.Neighbours(false)
-	visitableNbrs := make([]*arrz.Idx2D, 0)
+	visitableNbrs := make([]*arrz.Idx2D[int], 0)
 	for _, n := range allNbrs {
 		if n.IsInBounds(len(gInput), len(gInput[0])) && !visited[n.ToKey()] && gInput[n.I][n.J] == gInput[p.I][p.J]+1 {
 			visitableNbrs = append(visitableNbrs, n)
@@ -87,8 +88,8 @@ func ParseInput(inputFilePath string) {
 	errz.HardAssert(err == nil, "iutils error | %v", err)
 	gInput = iutils.ExtractByte2DFromString1D(lines, "", nil, 0)
 	points := arrz.Find2D(gInput, '0')
-	gStarts = make([]*arrz.Idx2D, 0)
-	gEnds = make([]*arrz.Idx2D, 0)
+	gStarts = make([]*arrz.Idx2D[int], 0)
+	gEnds = make([]*arrz.Idx2D[int], 0)
 	for _, p := range points {
 		gStarts = append(gStarts, arrz.NewIdx2D(p[0], p[1]))
 	}
