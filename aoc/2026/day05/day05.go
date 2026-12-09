@@ -2,11 +2,13 @@ package day05
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
 	"github.com/avertocle/contests/io/errz"
 	"github.com/avertocle/contests/io/iutils"
+	"github.com/avertocle/contests/io/mapz"
 )
 
 const DirPath = "../2026/day05"
@@ -15,51 +17,49 @@ var gInput []*op
 
 func SolveP1() string {
 	ans := 0
-	perms := generatePermsP1()
-	m := make(map[int]bool)
-	for _, perm := range perms {
-		out := eval(perm)
-		fmt.Println(perm, out)
-		m[out] = true
-	}
-	for out := range m {
-		ans += out
+	m := map[int]bool{0: true}
+	searchInfinity([]int{0}, m, 0, 3, math.MaxInt32)
+	fmt.Println(mapz.Keys(m))
+	for val := range m {
+		ans += val
 	}
 	return fmt.Sprintf("%v", ans)
 }
 
 func SolveP2() string {
 	ans := 0
+	m := map[int]bool{0: true}
+	searchInfinity([]int{0}, m, 0, math.MaxInt32, 9999)
+	for val := range m {
+		ans += val
+	}
 	return fmt.Sprintf("%v", ans)
 }
 
 /***** P1 Functions *****/
 
-func eval(opSeq string) int {
-	out := 0
-	for _, opIdx := range opSeq {
-		op := gInput[opIdx-'0'-1]
-		out = op.eval(out)
-	}
-	return out
-}
-
-func generatePermsP1() []string {
-	// var seeds = []int{1, 2, 3, 4, 5, 6}
-	perms := make([]string, 0)
-	for i := 0; i < 1000; i++ {
-		str := fmt.Sprintf("%v", i)
-		if strings.Contains(str, "0") {
-			continue
-		}
-		perms = append(perms, str)
-	}
-	return perms
-}
-
 /***** P2 Functions *****/
 
 /***** Common Functions *****/
+
+func searchInfinity(queue []int, m map[int]bool, depth, maxDepth, evalCutoff int) {
+	if len(queue) == 0 || depth >= maxDepth {
+		return
+	}
+	newQueue := []int{}
+	for _, curVal := range queue {
+		for _, op := range gInput {
+			newVal := op.eval(curVal, evalCutoff)
+			if _, ok := m[newVal]; !ok {
+				m[newVal] = true
+				newQueue = append(newQueue, newVal)
+			}
+		}
+	}
+	searchInfinity(newQueue, m, depth+1, maxDepth, evalCutoff)
+}
+
+/***** Types *****/
 
 const (
 	VAL = iota
@@ -80,7 +80,7 @@ func (o *op) Str() string {
 	return fmt.Sprintf("%v %v %v", o.otype, o.val, o.val2)
 }
 
-func (o *op) eval(cur int) int {
+func (o *op) eval(cur int, evalCutoff int) int {
 	newVal := 0
 	var err error
 	switch o.otype {
@@ -100,6 +100,9 @@ func (o *op) eval(cur int) int {
 		errz.HardAssert(err == nil, "strconv error | %v", err)
 	case BKS:
 		newVal = cur / 10
+	}
+	if newVal > evalCutoff {
+		newVal = cur
 	}
 	return newVal
 }
@@ -143,6 +146,5 @@ func ParseInput(inputFilePath string) {
 	for _, expr := range opsRaw {
 		op := newOp(expr)
 		gInput = append(gInput, op)
-		fmt.Println(op.Str())
 	}
 }
