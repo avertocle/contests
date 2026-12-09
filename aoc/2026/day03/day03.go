@@ -10,15 +10,16 @@ import (
 const DirPath = "../2026/day03"
 
 var gInput [][]byte
+var gInputSize int
 var TREE byte = '#'
 
 func SolveP1() string {
-	ans := countSquares(gInput, 0, 0)
+	ans := countAllSquares(false)
 	return fmt.Sprintf("%v", ans)
 }
 
 func SolveP2() string {
-	ans := 0
+	ans := countAllSquares(true)
 	return fmt.Sprintf("%v", ans)
 }
 
@@ -28,16 +29,15 @@ func SolveP2() string {
 
 /***** Common Functions *****/
 
-func countSquares(grid [][]byte, tlr, tlc int) int {
+func countAllSquares(rotationAllowed bool) int {
 	count := 0
-	for r, row := range grid {
-		for c, cell := range row {
-			if cell == TREE {
-				nextTrees := findNextTreesToRight(row, c)
-				for _, nextTree := range nextTrees {
-					dist := nextTree - c
-					errz.HardAssert(dist > 0, "no tree to the right | parameters | r: %v, c: %v", r, c)
-					if checkSquarePresence(grid, r, c, dist) {
+	for r, row := range gInput {
+		for c, val := range row {
+			if val == TREE {
+				t1 := []int{r, c}
+				nextTrees := findNextTreesP2(t1, rotationAllowed)
+				for _, t2 := range nextTrees {
+					if checkTreeSquarePresence(t1, t2) {
 						count++
 					}
 				}
@@ -47,24 +47,33 @@ func countSquares(grid [][]byte, tlr, tlc int) int {
 	return count
 }
 
-func checkSquarePresence(grid [][]byte, tlr, tlc, dist int) bool {
-	errz.HardAssert(tlc+dist < len(grid[0]), "horzizontal distance out of bounds | parameters | tlr: %v, tlc: %v, dist: %v", tlr, tlc, dist)
-	if tlr+dist >= len(grid) {
-		return false
-	}
-	return grid[tlr+dist][tlc] == TREE &&
-		grid[tlr][tlc+dist] == TREE &&
-		grid[tlr+dist][tlc+dist] == TREE
-}
-
-func findNextTreesToRight(line []byte, idx int) []int {
-	nextTrees := make([]int, 0)
-	for i := idx + 1; i < len(line); i++ {
-		if line[i] == TREE {
-			nextTrees = append(nextTrees, i)
+func findNextTreesP2(tree []int, rotationAllowed bool) [][]int {
+	nextTrees := make([][]int, 0)
+	for c := tree[1] + 1; c < gInputSize; c++ {
+		for r := tree[0]; r < gInputSize; r++ {
+			if isTree([]int{r, c}) {
+				nextTrees = append(nextTrees, []int{r, c})
+			}
+			if !rotationAllowed {
+				break
+			}
 		}
 	}
 	return nextTrees
+}
+
+func checkTreeSquarePresence(t1, t2 []int) bool {
+	dr, dc := t2[0]-t1[0], t2[1]-t1[1]
+	t3 := []int{t2[0] + dc, t2[1] - dr}
+	t4 := []int{t3[0] - dr, t3[1] - dc}
+	return isTree(t3) && isTree(t4)
+}
+
+func isTree(t []int) bool {
+	if t[0] < 0 || t[0] >= gInputSize || t[1] < 0 || t[1] >= gInputSize {
+		return false
+	}
+	return gInput[t[0]][t[1]] == TREE
 }
 
 /***** Input *****/
@@ -73,4 +82,6 @@ func ParseInput(inputFilePath string) {
 	lines, err := iutils.FromFile(inputFilePath, false)
 	errz.HardAssert(err == nil, "iutils error | %v", err)
 	gInput = iutils.ExtractByte2DFromString1D(lines, "", nil, 0)
+	gInputSize = len(gInput)
+	errz.HardAssert(len(gInput) == len(gInput[0]), "input is not a square")
 }
