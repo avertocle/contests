@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	prob "github.com/avertocle/contests/aoc/2026/day10"
+	prob "github.com/avertocle/contests/aoc/2026/day11"
 	"github.com/avertocle/contests/io/clr"
 	"github.com/avertocle/contests/io/errz"
 	"github.com/avertocle/contests/io/iutils"
